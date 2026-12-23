@@ -1,0 +1,73 @@
+# Work with Zazzles begins with step 0, before any audit, scan or repair:
+# ../docs/remediation/references/prepare-text.md. No standard switches it off.
+# Paths are relative to the repository root. Activities apply across paths.
+# File names are relative to this index.
+standards:
+  - file: project-preferences.md
+    applies_to:
+      paths: []
+      activities:
+        - Planning, making or reviewing any remediation change
+        - Writing a remediation specification or plan
+    purpose: How this team writes code. Read first. Not decided means follow the project.
+  - file: sensitive-data-logging.md
+    applies_to:
+      paths: []
+      activities:
+        - Reviewing or remediating logs that can include submitted data
+        - Changing logging policy, event templates or redacted fields
+        - Verifying a logging privacy repair
+    purpose: Protect credentials and personal data while retaining useful events.
+  - file: input-validation.md
+    applies_to:
+      paths: []
+      activities:
+        - Defining or changing input validation and rejection behavior
+        - Selecting a validation library or schema convention
+    purpose: Validate at the authoritative boundary before side effects.
+  - file: query-binding.md
+    applies_to:
+      paths: []
+      activities:
+        - Changing parameter binding or database search behavior
+        - Verifying query repairs across account boundaries
+    purpose: Keep data separate from SQL and preserve intended results.
+  - file: document-queries.md
+    applies_to:
+      paths: []
+      activities:
+        - Changing document database filters, updates, pipelines or names
+        - Verifying document query repairs across account boundaries
+    purpose: Keep request values data in document database queries.
+  - file: text-output.md
+    applies_to:
+      paths: []
+      activities:
+        - Repairing reflected text or changing a shared renderer
+        - Verifying template escaping and interactive text output
+    purpose: Preserve literal text in the intended output context.
+  - file: writing-tests.md
+    applies_to:
+      paths: []
+      activities:
+        - Adding or changing tests before an upgrade or a code repair
+        - Choosing a test framework for a project without tests
+    purpose: Capture today's behavior in reliable tests before changing it.
+  - file: writing-tests-javascript.md
+    applies_to:
+      paths: []
+      activities:
+        - Adding or changing tests for JavaScript or TypeScript code
+    purpose: Test tools, browsers and false green results on Node.js.
+  - file: writing-tests-python.md
+    applies_to:
+      paths: []
+      activities:
+        - Adding or changing tests for Python code
+    purpose: Test tools, test clients and false green results in Python.
+  - file: writing-tests-php.md
+    applies_to:
+      paths: []
+      activities:
+        - Adding or changing tests for PHP code
+    purpose: Test tools, test clients and false green results in PHP.
