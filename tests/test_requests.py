@@ -1,3 +1,5 @@
+import datetime
+import time
 import uuid
 
 import pytest
@@ -80,6 +82,20 @@ def test_graphql_body_formats(content_type, body):
     r = requests.post(GRAPHQL_URL, data=body, headers={'Content-Type': content_type})
 
     assert r.json() == {'data': {'__typename': 'Query'}}
+
+@pytest.mark.parametrize('request_options', [
+    {'method': 'GET', 'params': {'query': '{ pastes { id } }'}},
+    {'method': 'POST', 'data': {'query': '{ pastes { id } }'}},
+    {'method': 'POST', 'data': '{ pastes { id } }', 'headers': {'Content-Type': 'application/graphql'}},
+])
+def test_resolvers_refuse_a_request_without_json(request_options):
+    r = requests.request(url=GRAPHQL_URL, **request_options)
+
+    assert r.status_code == 200
+    assert r.json()['data'] == {'pastes': None}
+    assert r.json()['errors'][0]['message'] == (
+        '400 Bad Request: The browser (or proxy) sent a request that this server could not understand.'
+    )
 
 def test_graphql_refuses_other_methods():
     r = requests.put(GRAPHQL_URL)
@@ -170,6 +186,7 @@ def test_duplicate_user_leaves_the_application_usable():
     ('{ systemHealth }', 'Query is on the Deny List.'),
     ('query Other { pastes { id } }', 'Operation Name "Other" is not allowed.'),
     ('{ systemUpdate systemUpdate }', 'Cost of Query is too high.'),
+    ('{ pastes ' + '{ owner { pastes ' * 5 + '{ id } ' + '} } ' * 5 + '}', 'Query Depth Exceeded! Deep Recursion Attack Detected.'),
 ])
 def test_expert_mode_refuses(query, message):
     r = graph_query(GRAPHQL_URL, query, headers={'X-DVGA-MODE': 'Expert'})
@@ -180,6 +197,24 @@ def test_expert_mode_allows_a_known_operation():
     r = graph_query(GRAPHQL_URL, 'query getPastes { pastes(limit: 1) { __typename } }', headers={'X-DVGA-MODE': 'Expert'})
 
     assert 'errors' not in r.json()
+
+def test_audits():
+    name = 'Audit' + uuid.uuid4().hex
+    graph_query(GRAPHQL_URL, 'query %s { pastes(filter: "<b>") { id } }' % name)
+    entry = [a for a in data('{ audits { id gqloperation gqlquery timestamp } }')['audits'] if a['gqloperation'] == name][0]
+    written = datetime.datetime.fromisoformat(entry['timestamp'])
+
+    assert int(entry['id']) > 0
+    assert entry['gqlquery'] == 'query %s { pastes(filter: "<b>") { id } }' % name
+    assert abs(written.replace(tzinfo=datetime.timezone.utc).timestamp() - time.time()) < 60
+
+def test_audit_page_escapes_the_query():
+    name = 'Audit' + uuid.uuid4().hex
+    graph_query(GRAPHQL_URL, 'query %s { pastes(filter: "<b>") { id } }' % name)
+    page = requests.get(URL + '/audit').text
+
+    assert 'query %s { pastes(filter: &#34;&lt;b&gt;&#34;) { id } }' % name in page
+    assert '"<b>"' not in page
 
 def test_start_over_replaces_the_data():
     title = str(uuid.uuid4())
