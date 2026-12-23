@@ -1,4 +1,6 @@
 import base64
+import hashlib
+import hmac
 import json
 import time
 
@@ -39,6 +41,13 @@ def test_token_claims(field, kind, lifetime):
     assert abs(claims['iat'] - time.time()) < 60
     assert claims['jti']
 
+@pytest.mark.parametrize('field', ['accessToken', 'refreshToken'])
+def test_token_signature(field):
+    content, signature = login()[field].rsplit('.', 1)
+    expected = hmac.new(b'dvga', content.encode(), hashlib.sha256).digest()
+
+    assert signature == base64.urlsafe_b64encode(expected).decode().rstrip('=')
+
 def test_tokens_are_unique():
     assert segment(login()['accessToken'], 1)['jti'] != segment(login()['accessToken'], 1)['jti']
 
@@ -52,6 +61,12 @@ def test_me_refuses_a_malformed_token(token):
 
     assert body['data']['me'] is None
     assert body['errors'][0]['message'] == 'Not enough segments'
+
+def test_me_without_a_token():
+    body = graph_query(GRAPHQL_URL, 'query { me { id } }').json()
+
+    assert body['data']['me'] is None
+    assert "missing 1 required positional argument: 'token'" in body['errors'][0]['message']
 
 def test_me_without_an_identity():
     assert me(craft({}))['data']['me'] is None

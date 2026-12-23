@@ -120,10 +120,10 @@ def test_schema_roots():
     assert schema['subscriptionType']['name'] == 'Subscription'
 
 def test_schema_directives():
-    directives = {d['name']: arguments(d['args']) for d in read_schema()['directives']}
+    directives = {d['name']: (arguments(d['args']), d['locations']) for d in read_schema()['directives']}
 
     assert directives == {
-        'show_network': '(style: String!)',
-        'skip': '(if: Boolean!)',
-        'deprecated': '(reason: String = "No longer supported")',
+        'show_network': ('(style: String!)', ['FIELD', 'FRAGMENT_SPREAD', 'INLINE_FRAGMENT']),
+        'skip': ('(if: Boolean!)', ['FIELD', 'FRAGMENT_SPREAD', 'INLINE_FRAGMENT']),
+        'deprecated': ('(reason: String = "No longer supported")', ['FIELD_DEFINITION', 'ENUM_VALUE']),
     }
