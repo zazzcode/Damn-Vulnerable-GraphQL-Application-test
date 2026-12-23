@@ -45,7 +45,6 @@ The following Python3 libraries are required:
 * Flask-Sockets
 * Gevent
 * Graphene
-* Graphene-SQLAlchemy
 * Rx
 
 See [requirements.txt](requirements.txt) for dependencies.
