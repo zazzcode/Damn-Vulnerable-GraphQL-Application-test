@@ -36,15 +36,15 @@ from flask_jwt_extended import (
 from flask_sockets import Sockets
 from graphql.backend import GraphQLCoreBackend
 from sqlalchemy import event, text
-from graphene_sqlalchemy import SQLAlchemyObjectType
 from core.helpers import get_identity
+from core.sqlalchemy_types import ModelObjectType
 from app import app, db
 
 from version import VERSION
 from config import WEB_HOST, WEB_PORT
 
 # SQLAlchemy Types
-class UserObject(SQLAlchemyObjectType):
+class UserObject(ModelObjectType):
   class Meta:
     model = User
     exclude_fields = ('email',)
@@ -64,7 +64,7 @@ class UserObject(SQLAlchemyObjectType):
     else:
       return '******'
 
-class PasteObject(SQLAlchemyObjectType):
+class PasteObject(ModelObjectType):
   class Meta:
     model = Paste
 
@@ -76,11 +76,11 @@ class PasteObject(SQLAlchemyObjectType):
             return security.get_network(self.ip_addr, style=i.arguments[0].value.value)
     return self.ip_addr
 
-class OwnerObject(SQLAlchemyObjectType):
+class OwnerObject(ModelObjectType):
   class Meta:
     model = Owner
 
-class AuditObject(SQLAlchemyObjectType):
+class AuditObject(ModelObjectType):
   class Meta:
     model = Audit
 
