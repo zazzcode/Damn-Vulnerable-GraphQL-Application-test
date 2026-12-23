@@ -180,6 +180,9 @@ def test_query_search_on_paste_object():
 
 
 def test_query_search_on_user_and_paste_object():
+    # The titles of the sample data are random, and not all of them contain the keyword.
+    graph_query(GRAPHQL_URL, 'mutation { createPaste(title: "paste", content: "Test") { paste { id } } }')
+
     query = '''
         query {
             search(keyword: "p") {

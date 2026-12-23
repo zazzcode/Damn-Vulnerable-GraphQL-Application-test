@@ -2,12 +2,10 @@ name: Build & Test
 
 on:
   pull_request:
-    branches:
-      - master
-      - blackhatgraphql
 
   push:
     branches:
+      - main
       - master
       - blackhatgraphql
 
@@ -17,21 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         os:
+          - ubuntu-24.04
           - ubuntu-22.04
-          - ubuntu-20.04
         pyver:
-          - '3.6'
-          - '3.7'
-          - '3.8'
-          - '3.9'
           - '3.10'
-        exclude:
-          - os: ubuntu-22.04
-            pyver: 3.6
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.pyver }}
           cache: 'pip'
