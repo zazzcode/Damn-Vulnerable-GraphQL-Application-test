@@ -62,7 +62,7 @@ def test_subscription_receives_a_new_paste(client):
     client.send({'type': 'connection_init', 'payload': {}})
     assert client.receive() == {'type': 'connection_ack'}
 
-    client.send({'id': '1', 'type': 'start', 'payload': {'query': 'subscription { paste { title owner { name } } }'}})
+    client.send({'id': '1', 'type': 'start', 'payload': {'query': 'subscription Watch { paste { title owner { name } } }'}})
 
     # The server handles messages in order. The second answer shows that the subscription is active.
     client.send({'type': 'connection_init', 'payload': {}})
@@ -73,3 +73,13 @@ def test_subscription_receives_a_new_paste(client):
     assert client.receive() == {
         'id': '1', 'type': 'data', 'payload': {'data': {'paste': {'title': title, 'owner': {'name': 'DVGAUser'}}}}
     }
+
+def test_subscription_is_audited(client):
+    name = 'Watch' + uuid.uuid4().hex
+    client.send({'type': 'connection_init', 'payload': {}})
+    client.send({'id': '1', 'type': 'start', 'payload': {'query': 'subscription %s { paste { id } }' % name}})
+    client.send({'type': 'connection_init', 'payload': {}})
+    assert [client.receive(), client.receive()] == [{'type': 'connection_ack'}] * 2
+
+    audits = graph_query(GRAPHQL_URL, '{ audits { gqloperation } }').json()['data']['audits']
+    assert {'gqloperation': name} in audits
