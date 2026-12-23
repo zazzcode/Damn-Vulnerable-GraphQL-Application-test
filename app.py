@@ -1,10 +1,11 @@
 import config
+import datetime
 import sys
 import os
 
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from flask_graphql_auth import GraphQLAuth
+from flask_jwt_extended import JWTManager
 
 app = Flask(__name__, static_folder="static/")
 app.secret_key = os.urandom(24)
@@ -13,10 +14,12 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = config.SQLALCHEMY_TRACK_MODIFICAT
 app.config["UPLOAD_FOLDER"] = config.WEB_UPLOADDIR
 app.config['SECRET_KEY'] = 'dvga'
 app.config["JWT_SECRET_KEY"] = 'dvga'
-app.config["JWT_ACCESS_TOKEN_EXPIRES"] = 120
-app.config["JWT_REFRESH_TOKEN_EXPIRES"] = 30
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = datetime.timedelta(minutes=120)
+app.config["JWT_REFRESH_TOKEN_EXPIRES"] = datetime.timedelta(days=30)
+app.config["JWT_IDENTITY_CLAIM"] = "identity"
+app.config["JWT_COOKIE_CSRF_PROTECT"] = False
 
-auth = GraphQLAuth(app)
+auth = JWTManager(app)
 
 app.app_protocol = lambda environ_path_info: 'graphql-ws'
 
