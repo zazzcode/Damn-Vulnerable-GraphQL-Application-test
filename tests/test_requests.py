@@ -94,7 +94,8 @@ def test_resolvers_refuse_a_request_without_json(request_options):
     assert r.status_code == 200
     assert r.json()['data'] == {'pastes': None}
     assert r.json()['errors'][0]['message'] == (
-        '400 Bad Request: The browser (or proxy) sent a request that this server could not understand.'
+        '415 Unsupported Media Type: Did not attempt to load JSON data '
+        "because the request Content-Type was not 'application/json'."
     )
 
 def test_graphql_refuses_other_methods():

@@ -39,7 +39,7 @@ DVGA supports Beginner and Expert level game modes.
 
 The following Python3 libraries are required:
 
-* Python3 (3.10)
+* Python3 (3.15)
 * Flask
 * Flask-SQLAlchemy
 * Flask-Sockets

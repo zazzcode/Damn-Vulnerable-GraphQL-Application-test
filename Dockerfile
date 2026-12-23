@@ -1,4 +1,4 @@
-FROM python:3.10
+FROM python:3.15
 
 LABEL description="Damn Vulnerable GraphQL Application"
 LABEL github="https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application"
