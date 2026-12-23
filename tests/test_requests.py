@@ -104,6 +104,13 @@ def test_graphql_refuses_other_methods():
     assert r.status_code == 405
     assert r.headers['Allow'] == 'GET, POST'
 
+@pytest.mark.parametrize('parts, status_code', [(1000, 400), (1001, 413)])
+def test_multipart_form_with_many_fields(parts, status_code):
+    fields = {'field%d' % number: (None, '') for number in range(parts)}
+    r = requests.post(GRAPHQL_URL, files=fields)
+
+    assert r.status_code == status_code
+
 def test_unknown_field():
     r = graph_query(GRAPHQL_URL, '{ nope }')
 
