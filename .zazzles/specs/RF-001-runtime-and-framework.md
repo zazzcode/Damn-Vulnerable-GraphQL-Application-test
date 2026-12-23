@@ -17,8 +17,8 @@ Findings from the Audit of commit 737672e8 (2026-12-23) that need more than a ne
 Affected callers: `app.py` (extensions and settings), `core/views.py` (login, object types), the
 Dockerfile and the hosted checks.
 
-What stays the same for clients: every GraphQL type, field, argument and default, all status codes
-and error texts, the pages, the subscriptions, the token claims `type`, `iat`, `nbf`, `jti`,
+What stays the same for clients: every GraphQL type, field, argument and default, all status codes,
+the error texts except for those named below, the pages, the subscriptions, the token claims `type`, `iat`, `nbf`, `jti`,
 `identity` and `exp`, both token lifetimes, and tokens that were issued before.
 
 Out of scope: weaknesses in the application's own code. An upgrade does not remove them.
@@ -52,6 +52,10 @@ code for sign-in.
 - Flask 3.1.3 and Werkzeug 3.1.9 move in the same unit. No version of the old line runs on 3.15.
 - gevent 26.9.0, greenlet 3.5.6, zope.event 6.2 and zope.interface 8.7 have builds for 3.15.
 - exceptiongroup and tomli leave: pytest needs them only below Python 3.11.
+- One visible difference: a resolver that is reached without a JSON body, by GET or by a form, is
+  still refused with status 200 and `null` data, but the message of the framework changes from
+  `400 Bad Request: The browser (or proxy) sent ...` to
+  `415 Unsupported Media Type: Did not attempt to load JSON data ...`. The test follows.
 - The Dockerfile, the hosted checks and the README name the same version.
 
 ### 3. Data layer: an own module in place of graphene-sqlalchemy
@@ -97,7 +101,7 @@ tests over HTTP against the running application.
 | Unit | Branch | Parent | Review area | Estimated files | Behaviour change |
 |---|---|---|---|---|---|
 | 1 | `zazzles/replace-graphql-auth` | this specification | sign-in tokens | 5 | the claim `fresh` |
-| 2 | `zazzles/python-3.15` | unit 1 | runtime and framework | 4 | none expected |
+| 2 | `zazzles/python-3.15` | unit 1 | runtime and framework | 5 | the message for a request without JSON |
 | 3 | `zazzles/sqlalchemy-2` | unit 2 | data layer | 5 | the link inside database error texts |
 
 Unit 1 comes before the runtime because the old package blocks Flask 2.3 and later, and it runs on
@@ -112,7 +116,7 @@ For each unit, on its own commit:
 2. `python3 -m pytest tests/*` passes, also in the hosted checks. `test_schema.py` compares the whole
    schema, `test_tokens.py` the claims and lifetimes, `test_subscriptions.py` a live subscription,
    and `test_requests.py` normal, malformed and refused requests and `/start_over`.
-3. The same 116 requests to the old and to the new application give the same answers, except for the
+3. The same 122 requests to the old and to the new application give the same answers, except for the
    differences named above.
 4. The image builds, starts and reports the new Python version.
 5. Audit no longer lists the findings of the unit, in the full and in the production scope, and the
