@@ -94,7 +94,8 @@ def test_resolvers_refuse_a_request_without_json(request_options):
     assert r.status_code == 200
     assert r.json()['data'] == {'pastes': None}
     assert r.json()['errors'][0]['message'] == (
-        '400 Bad Request: The browser (or proxy) sent a request that this server could not understand.'
+        '415 Unsupported Media Type: Did not attempt to load JSON data '
+        "because the request Content-Type was not 'application/json'."
     )
 
 def test_graphql_refuses_other_methods():
@@ -102,6 +103,19 @@ def test_graphql_refuses_other_methods():
 
     assert r.status_code == 405
     assert r.headers['Allow'] == 'GET, POST'
+
+@pytest.mark.parametrize('parts, size, status_code', [
+    (1000, 1, 400),
+    (1001, 1, 413),
+    (1, 500000, 400),
+    (1, 500001, 413),
+])
+def test_multipart_form_limits(parts, size, status_code):
+    fields = {'field%d' % number: (None, 'x' * size) for number in range(parts)}
+    r = requests.post(GRAPHQL_URL, files=fields)
+
+    assert r.status_code == status_code
+    assert data('{ users(id: 1) { id } }') == {'users': [{'id': '1'}]}
 
 def test_unknown_field():
     r = graph_query(GRAPHQL_URL, '{ nope }')

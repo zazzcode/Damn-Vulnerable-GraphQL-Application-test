@@ -62,6 +62,18 @@ def test_me_refuses_a_malformed_token(token):
     assert body['data']['me'] is None
     assert body['errors'][0]['message'] == 'Not enough segments'
 
+def test_me_survives_a_deeply_nested_token():
+    depth = 60000
+    payload = '{"identity": %s%s}' % ('[' * depth, ']' * depth)
+    header, _, signature = craft({}).split('.')
+    token = '.'.join([header, base64.urlsafe_b64encode(payload.encode()).decode().rstrip('='), signature])
+
+    body = me(token)
+
+    assert body['data']['me'] is None
+    assert body['errors']
+    assert me(login()['accessToken'])['data']['me']['username'] == 'operator'
+
 @pytest.mark.parametrize('header, message', [
     ({'crit': ['x']}, 'Unsupported critical extension: x'),
     ({'kid': 5}, 'Key ID header parameter must be a string'),
