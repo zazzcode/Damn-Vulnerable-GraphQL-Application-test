@@ -28,7 +28,7 @@ from flask import (
   make_response
 )
 
-from flask_graphql_auth import (
+from flask_jwt_extended import (
     create_access_token,
     create_refresh_token,
 )

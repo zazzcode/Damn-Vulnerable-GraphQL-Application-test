@@ -16,10 +16,10 @@ def segment(token, index):
     part = token.split('.')[index]
     return json.loads(base64.urlsafe_b64decode(part + '=' * (-len(part) % 4)))
 
-def craft(payload):
+def craft(payload, **header):
     def encode(value):
         return base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip('=')
-    return '.'.join([encode({'alg': 'HS256', 'typ': 'JWT'}), encode(payload), 'c2ln'])
+    return '.'.join([encode({'alg': 'HS256', 'typ': 'JWT', **header}), encode(payload), 'c2ln'])
 
 def me(token):
     query = 'query { me(token: "%s") { id username password } }' % token
@@ -61,6 +61,16 @@ def test_me_refuses_a_malformed_token(token):
 
     assert body['data']['me'] is None
     assert body['errors'][0]['message'] == 'Not enough segments'
+
+@pytest.mark.parametrize('header, message', [
+    ({'crit': ['x']}, 'Unsupported critical extension: x'),
+    ({'kid': 5}, 'Key ID header parameter must be a string'),
+])
+def test_me_refuses_a_malformed_token_header(header, message):
+    body = me(craft({'identity': 'operator'}, **header))
+
+    assert body['data']['me'] is None
+    assert body['errors'][0]['message'] == message
 
 def test_me_without_a_token():
     body = graph_query(GRAPHQL_URL, 'query { me { id } }').json()
