@@ -1,7 +1,7 @@
 import graphene
 import pytest
 
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import BigInteger, Boolean, Column, DateTime, Enum, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import declarative_base, relationship
 
 from core.sqlalchemy_types import ModelObjectType
@@ -14,6 +14,9 @@ class Author(Base):
     name = Column(String(20), nullable=False)
     secret = Column(String(20))
     born = Column(DateTime)
+    active = Column(Boolean)
+    secret_books = relationship('Book', viewonly=True)
+    notes = relationship('Note')
     books = relationship('Book', back_populates='author')
 
 class Book(Base):
@@ -23,15 +26,15 @@ class Book(Base):
     author_id = Column(Integer, ForeignKey('authors.id'))
     author = relationship('Author', back_populates='books')
 
-class Price(Base):
-    __tablename__ = 'prices'
+class Note(Base):
+    __tablename__ = 'notes'
     id = Column(Integer, primary_key=True)
-    amount = Column(Float)
+    author_id = Column(Integer, ForeignKey('authors.id'))
 
 class AuthorObject(ModelObjectType):
     class Meta:
         model = Author
-        exclude_fields = ('secret',)
+        exclude_fields = ('secret', 'secret_books')
 
     def resolve_name(self, info):
         return self.name.upper()
@@ -50,10 +53,11 @@ class Query(graphene.ObjectType):
 
 schema = graphene.Schema(query=Query)
 
+# Note has no object type, so the field notes is left out.
 def test_fields_of_a_model():
     printed = str(schema)
 
-    assert 'type AuthorObject {\n  id: ID!\n  name: String!\n  born: DateTime\n  books: [BookObject]\n}' in printed
+    assert 'type AuthorObject {\n  id: ID!\n  name: String!\n  born: DateTime\n  active: Boolean\n  books: [BookObject]\n}' in printed
     assert 'type BookObject {\n  id: ID!\n  pages: Int\n  authorId: Int\n  author: AuthorObject\n}' in printed
 
 def test_values_of_a_model():
@@ -73,7 +77,15 @@ def test_excluded_field_is_refused():
 
     assert 'Cannot query field "secret"' in str(result.errors[0])
 
-def test_unknown_column_type_is_an_error():
+@pytest.mark.parametrize('column_type', [Float(), BigInteger(), Enum('a', 'b')])
+def test_unknown_column_type_is_an_error(column_type):
+    base = declarative_base()
+
+    class Price(base):
+        __tablename__ = 'prices'
+        id = Column(Integer, primary_key=True)
+        amount = Column(column_type)
+
     with pytest.raises(TypeError, match='No GraphQL type for column prices.amount'):
         class PriceObject(ModelObjectType):
             class Meta:

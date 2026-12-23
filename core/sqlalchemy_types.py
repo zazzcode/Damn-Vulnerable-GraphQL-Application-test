@@ -12,23 +12,24 @@ from sqlalchemy import inspect, types
 # The object type of each model, for the types of relationships.
 _object_types = {}
 
-_SCALARS = (
-  (types.String, graphene.String),
-  (types.DateTime, graphene.DateTime),
-  (types.Integer, graphene.Int),
-  (types.Boolean, graphene.Boolean),
-)
+# Exact types only: Enum and BigInteger, for example, derive from String and
+# Integer, but need another GraphQL type.
+_SCALARS = {
+  types.String: graphene.String,
+  types.DateTime: graphene.DateTime,
+  types.Integer: graphene.Int,
+  types.Boolean: graphene.Boolean,
+}
 
 
 def _scalar_for(column):
   if column.primary_key:
     return graphene.ID
 
-  for column_type, scalar in _SCALARS:
-    if isinstance(column.type, column_type):
-      return scalar
-
-  raise TypeError('No GraphQL type for column {}'.format(column))
+  scalar = _SCALARS.get(type(column.type))
+  if scalar is None:
+    raise TypeError('No GraphQL type for column {}'.format(column))
+  return scalar
 
 
 def _resolver_for(object_type, name):
