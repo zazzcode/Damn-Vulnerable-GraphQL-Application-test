@@ -6,7 +6,7 @@ summarize the behavior or responsibility that needs to change. Read the
 
 | ID and specification | Purpose | Finding references | Status | Independent review and reviewed revision | Draft implementation and verification | Owner approval and merge |
 |---|---|---|---|---|---|---|
-| [RF-001](RF-001-runtime-and-framework.md) | Supported Python, web framework and data layer, with two packages replaced | Audit of 737672e8: Python 3.10, Werkzeug, Flask, PyJWT, SQLAlchemy, gevent | **Proposed** | Pending | Pending | Pending |
+| [RF-001](RF-001-runtime-and-framework.md) | Supported Python, web framework and data layer, with two packages replaced | Audit of 737672e8: Python 3.10, Werkzeug, Flask, PyJWT, SQLAlchemy, gevent | **Proposed** | Passed in round 2 (Claude Opus) at revision 969fd658ac496048a9d31466f38c5888631555f9 | Drafts [#8](https://github.com/zazzcode/Damn-Vulnerable-GraphQL-Application-test/pull/8), [#9](https://github.com/zazzcode/Damn-Vulnerable-GraphQL-Application-test/pull/9), [#10](https://github.com/zazzcode/Damn-Vulnerable-GraphQL-Application-test/pull/10) and [#11](https://github.com/zazzcode/Damn-Vulnerable-GraphQL-Application-test/pull/11). The checks are in their texts | Pending |
 
 Use **Proposed**, **Accepted**, **In progress**, **Verified**, **Deferred**
 or **Superseded**. For deferred work, record the owner and retry condition

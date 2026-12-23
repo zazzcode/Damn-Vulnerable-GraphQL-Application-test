@@ -6,11 +6,14 @@ import os
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
+from sqlalchemy.pool import NullPool
 
 app = Flask(__name__, static_folder="static/")
 app.secret_key = os.urandom(24)
 app.config["SQLALCHEMY_DATABASE_URI"] = config.SQLALCHEMY_DATABASE_URI
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = config.SQLALCHEMY_TRACK_MODIFICATIONS
+# /start_over replaces the database file, so no connection may outlive its request.
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"poolclass": NullPool}
 app.config["UPLOAD_FOLDER"] = config.WEB_UPLOADDIR
 app.config['SECRET_KEY'] = 'dvga'
 app.config["JWT_SECRET_KEY"] = 'dvga'
