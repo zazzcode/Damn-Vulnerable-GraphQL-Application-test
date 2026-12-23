@@ -229,7 +229,7 @@ def test_query_audits():
     assert r.json()['data']['audits'][0]['gqlquery']
     assert r.json()['data']['audits'][0]['timestamp']
 
-def test_query_audits():
+def test_query_deleteAllPastes():
     query = '''
        query {
             deleteAllPastes
