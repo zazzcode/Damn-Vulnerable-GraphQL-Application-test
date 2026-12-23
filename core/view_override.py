@@ -38,7 +38,6 @@ def format_custom_error(error):
         if error.extensions is not None:
             formatted_error["extensions"] = error.extensions
 
-        # A user who has not yet altered their cookie to bypass the GraphiQL protection will see the debug information and may get bamboozled
         # Do not show tracing error the first time a user hits the GraphiQL endpoint.
         if 'GraphiQL Access Rejected' not in message:
             if 'extensions' not in formatted_error:

@@ -19,13 +19,12 @@
       <hr />
       <h4>Welcome!</h4>
       <p>
-        Damn Vulnerable GraphQL Application, or DVGA, is a vulnerable GraphQL implementation. DVGA allows learning how GraphQL can be exploited as well as defended in a safe environment.
+        Damn Vulnerable GraphQL Application, or DVGA, is a GraphQL implementation. DVGA allows learning GraphQL security in a safe environment.
       </p>
       <br />
       <h4>Getting Started</h4>
       <p>
-        If you aren't yet familiar with GraphQL, see the GraphQL Resources section below. Otherwise, start poking around and find loopholes! There are GraphQL
-        Implementation flaws as well as general application vulnerabilities.
+        If you aren't yet familiar with GraphQL, see the GraphQL Resources section below.
       </p>
       <p>You can set a "game mode" in DVGA: A beginner level or expert level by clicking on the top bar menu's cube icon and choosing the level. This is a global setting that will apply to all clients (GUI or CLI)</p>
       <p>If you are interacting with DVGA programmatically, you can also set the game mode by passing the HTTP Request Header <code>X-DVGA-MODE</code> set to either <code>Beginner</code> or <code>Expert</code> as values.</p>
@@ -34,7 +33,7 @@
       <h4>Difficulty Level Explanation</h4>
       <h5>Beginner</h5>
       <p>
-        DVGA's Beginner level is literally the default GraphQL implementation without any restrictions, security controls, or other protections. This is what you would get out of the box in most of the GraphQL implementations without hardening, with the addition of other custom vulnerabilities.
+        DVGA's Beginner level is literally the default GraphQL implementation without any restrictions, security controls, or other protections. This is what you would get out of the box in most of the GraphQL implementations without hardening.
       </p>
       <h5>Hard</h5>
       <p>DVGA's Hard level is a hardened GraphQL implementation which contains a few security controls against malicious queries, such as Cost Based Analysis, Query Depth, Field De-dup checks, etc.</p>
@@ -66,12 +65,6 @@
           <a href="https://labs.bishopfox.com/tech-blog/design-considerations-for-secure-graphql-apis" target="_blank">BishopFox Labs - Design Considerations</a>
         </li>
       </ul>
-      <br />
-      <h4>Got Stuck?</h4>
-      <p>
-        Head over to the <a href="/solutions">Solutions</a> page to reveal
-        the challenge answers.
-      </p>
       <br />
       <h4>Bug Reporting</h4>
       <p>
